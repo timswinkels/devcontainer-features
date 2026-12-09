@@ -1,0 +1,58 @@
+{
+    "id": "rex",
+    "version": "1.1.0",
+    "name": "Rex server (unofficial)",
+    "description": "Installs the Rex binary from Superlogical and starts a Rex server when the container starts, so the Rex app on your machine can connect to it. This is a community feature. It is not made or supported by Superlogical.",
+    "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/rex",
+    "keywords": [
+        "rex",
+        "superlogical",
+        "terminal",
+        "multiplexer",
+        "remote"
+    ],
+    "options": {
+        "channel": {
+            "type": "string",
+            "enum": [
+                "stable",
+                "preview",
+                "snapshot"
+            ],
+            "default": "stable",
+            "description": "Rex release channel to install."
+        },
+        "startServer": {
+            "type": "boolean",
+            "default": true,
+            "description": "Start a Rex server as the remote user each time the container starts. Rex's own autostart is not affected."
+        },
+        "connection": {
+            "type": "string",
+            "enum": [
+                "ssh",
+                "http"
+            ],
+            "default": "ssh",
+            "description": "How the Rex app on your machine reaches the server. 'ssh': no network listener; connect through an SSH server in the container. 'http': also listen on httpPort with NO authentication. Anything that can reach the port gets a full shell, so publish it on 127.0.0.1 only."
+        },
+        "httpPort": {
+            "type": "string",
+            "proposals": [
+                "7297"
+            ],
+            "default": "7297",
+            "description": "Port the server listens on inside the container when connection is 'http'."
+        },
+        "installTerminfo": {
+            "type": "boolean",
+            "default": true,
+            "description": "Install Rex's xterm-rex terminfo entry for every user in the image."
+        }
+    },
+    "postStartCommand": "/usr/local/share/rex-feature/start-server.sh",
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils",
+        "ghcr.io/devcontainers/features/sshd"
+    ]
+}

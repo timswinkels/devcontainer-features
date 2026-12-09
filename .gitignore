@@ -1,0 +1,4 @@
+.DS_Store
+# Local agent setup (OpenSpec skills, Claude Code settings)
+.claude/
+.agents/

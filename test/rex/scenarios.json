@@ -1,0 +1,58 @@
+{
+    "no_server": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "rex": {
+                "startServer": false
+            }
+        }
+    },
+    "preview_channel": {
+        "image": "mcr.microsoft.com/devcontainers/base:debian",
+        "features": {
+            "rex": {
+                "channel": "preview"
+            }
+        }
+    },
+    "no_terminfo": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "rex": {
+                "installTerminfo": false
+            }
+        }
+    },
+    "alpine": {
+        "image": "mcr.microsoft.com/devcontainers/base:alpine-3.21",
+        "features": {
+            "rex": {}
+        }
+    },
+    "http_connection": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "rex": {
+                "connection": "http"
+            }
+        }
+    },
+    "http_custom_port": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "rex": {
+                "connection": "http",
+                "httpPort": "7300"
+            }
+        }
+    },
+    "http_restart_without_listener": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "onCreateCommand": "rex server start && rex --autostart=false server status --json | grep '\"instance_id\"' > /tmp/rex-first-server.id",
+        "features": {
+            "rex": {
+                "connection": "http"
+            }
+        }
+    }
+}
