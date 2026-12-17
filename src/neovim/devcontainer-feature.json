@@ -1,0 +1,30 @@
+{
+    "id": "neovim",
+    "version": "1.0.0",
+    "name": "Neovim",
+    "description": "Installs the official prebuilt Neovim release for x86_64 or arm64, verified against its published SHA-256. No source build and no compiler toolchain in the image.",
+    "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/neovim",
+    "keywords": [
+        "neovim",
+        "nvim",
+        "editor",
+        "vim"
+    ],
+    "options": {
+        "version": {
+            "type": "string",
+            "proposals": [
+                "stable",
+                "nightly",
+                "0.13.0",
+                "0.12.7",
+                "0.11.7"
+            ],
+            "default": "stable",
+            "description": "Neovim release to install: 'stable', 'nightly', or an exact version X.Y.Z (0.10.4 or later)."
+        }
+    },
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils"
+    ]
+}

@@ -1,0 +1,48 @@
+{
+    "pinned_version": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "neovim": {
+                "version": "0.11.7"
+            }
+        }
+    },
+    "pinned_version_with_v": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "neovim": {
+                "version": "v0.11.7"
+            }
+        }
+    },
+    "pre_digest_release": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "neovim": {
+                "version": "0.11.2"
+            }
+        }
+    },
+    "oldest_release": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "neovim": {
+                "version": "0.10.4"
+            }
+        }
+    },
+    "nightly": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "neovim": {
+                "version": "nightly"
+            }
+        }
+    },
+    "debian": {
+        "image": "mcr.microsoft.com/devcontainers/base:debian",
+        "features": {
+            "neovim": {}
+        }
+    }
+}
