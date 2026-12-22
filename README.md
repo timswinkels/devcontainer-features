@@ -58,6 +58,20 @@ Installs the official prebuilt [Neovim](https://neovim.io) release for x86_64 or
 
 It needs a glibc-based image with a recent glibc (2.34 or newer for Neovim 0.13). Alpine and other musl images aren't supported. See [src/neovim/NOTES.md](src/neovim/NOTES.md) for details.
 
+## Other features I use
+
+[jsburckhardt/devcontainer-features](https://github.com/jsburckhardt/devcontainer-features) has an excellent list of features for command-line tools. These are the ones I use by default:
+
+- [`delta`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/delta): syntax-highlighting pager for git diffs
+- [`fd`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/fd): fast, user-friendly alternative to `find`
+- [`fzf`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/fzf): fuzzy finder
+- [`glow`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/glow): Markdown renderer for the terminal
+- [`lazygit`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/lazygit): terminal UI for git
+- [`ripgrep`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/ripgrep): fast recursive search that respects `.gitignore`
+- [`zoxide`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/zoxide): smarter `cd`
+
+My full set of default features is in my [dotfiles](https://github.com/timswinkels/dotfiles/blob/main/devcontainer/default-features.json).
+
 ## Repo and feature structure
 
 Each feature has its own folder under `src`, with at least a `devcontainer-feature.json` and an `install.sh` entrypoint script. Tests live in a matching folder under `test`.
