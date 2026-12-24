@@ -70,7 +70,7 @@ It needs a glibc-based image with a recent glibc (2.34 or newer for Neovim 0.13)
 - [`ripgrep`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/ripgrep): fast recursive search that respects `.gitignore`
 - [`zoxide`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/zoxide): smarter `cd`
 
-My full set of default features is in my [dotfiles](https://github.com/timswinkels/dotfiles/blob/main/devcontainer/default-features.json).
+My full set of default features is in my [devcontainer-dotfiles](https://github.com/timswinkels/devcontainer-dotfiles/blob/main/features.json).
 
 ## Repo and feature structure
 
