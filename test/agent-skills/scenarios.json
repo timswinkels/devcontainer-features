@@ -1,0 +1,55 @@
+{
+    // The repo exists before postAttachCommand runs, so this one covers the start of a container
+    "clone_on_start": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "onCreateCommand": "git init -q -b main /tmp/origin && mkdir -p /tmp/origin/skills/one && echo one > /tmp/origin/skills/one/SKILL.md && git -C /tmp/origin add . && git -C /tmp/origin -c user.name=t -c user.email=t@example.com commit -qm first",
+        "features": {
+            "agent-skills": {
+                "repo": "/tmp/origin"
+            }
+        }
+    },
+    "unreachable_repo": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "agent-skills": {
+                "repo": "https://user:secret-token@127.0.0.1:9/skills.git"
+            }
+        }
+    },
+    "all_agents": {
+        "image": "mcr.microsoft.com/devcontainers/base:debian",
+        "features": {
+            "agent-skills": {
+                "agents": "claude, codex,opencode"
+            }
+        }
+    },
+    "custom_folders": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "containerEnv": {
+            "CLAUDE_CONFIG_DIR": "/home/vscode/custom/claude",
+            "CODEX_HOME": "/home/vscode/custom/codex",
+            "XDG_CONFIG_HOME": "/home/vscode/custom/config"
+        },
+        "features": {
+            "agent-skills": {
+                "agents": "claude,codex,opencode"
+            }
+        }
+    },
+    "alpine": {
+        "image": "mcr.microsoft.com/devcontainers/base:alpine-3.21",
+        "features": {
+            "agent-skills": {
+                "agents": "claude"
+            }
+        }
+    },
+    "slim_image": {
+        "image": "debian:bookworm-slim",
+        "features": {
+            "agent-skills": {}
+        }
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "id": "agent-skills",
+    "version": "1.0.0",
+    "name": "Agent skills from a git repo",
+    "description": "Clones a git repo with your agent skills when you open the container, keeps it up to date, and links the skills for Claude Code, Codex, opencode and other coding agents.",
+    "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/agent-skills",
+    "keywords": [
+        "agent",
+        "skills",
+        "claude",
+        "codex",
+        "opencode"
+    ],
+    "options": {
+        "repo": {
+            "type": "string",
+            "default": "",
+            "description": "Git URL of the repo with your skills in skills/<name>/. The environment variable AGENT_SKILLS_REPO wins over it. This value ends up in the image, so don't put a password or token in it."
+        },
+        "agents": {
+            "type": "string",
+            "proposals": [
+                "claude",
+                "claude,codex,opencode"
+            ],
+            "default": "",
+            "description": "Agents that also get their own files from the repo, such as subagents and global instructions: claude, codex and opencode, separated by commas. Claude Code needs this for skills too."
+        }
+    },
+    "postAttachCommand": "/usr/local/bin/agent-skills-update",
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils",
+        "ghcr.io/devcontainers/features/git"
+    ]
+}
