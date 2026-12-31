@@ -19,12 +19,14 @@ die() {
 }
 
 agents="$(printf '%s' "${AGENTS}" | tr ',' ' ')"
+set -f # a * is not a list of files
 for agent in ${agents}; do
     case "${agent}" in
         claude | codex | opencode) ;;
         *) die "unknown agent '${agent}'. Use claude, codex or opencode, separated by commas." ;;
     esac
 done
+set +f
 
 # The repo itself is cloned when the container starts: a build has no ssh-agent or git login.
 # Only install what is missing for that.

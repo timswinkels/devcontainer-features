@@ -12,3 +12,8 @@
 
 - [x] 2.1 `test/agent-skills/`: default test on ubuntu and debian, and six scenarios. All pass.
 - [x] 2.2 `NOTES.md`, the README entry and the CI matrix
+
+## 3. Review
+
+- [x] 3.1 One review round. Fixed: two attaches at once left the clone dirty, `core.sshCommand` was ignored outside `~/.gitconfig`, links of removed skills could stay, and a changed URL could change the origin of the clone. Result (2026-12-31): 40 pairs of simultaneous runs each on `base:ubuntu`, `alpine:3.21` and `ubuntu:20.04` (git 2.25.1) leave no dirty clone, and a diverged local commit is kept.
+  - Checked by hand, because the test tool can't: the build failure for an unknown agent, and the hook on a running container.

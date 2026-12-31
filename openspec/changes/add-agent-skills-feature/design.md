@@ -26,7 +26,7 @@ Option values end up in the image. Whatever makes `git clone` work in the contai
 Shared skills need no choice [S]. Subagents and instructions have a different format per agent, so they're read from separate places in the repo and only linked for the agents in the `agents` option.
 
 ### D6: Never fail, never overwrite
-A failing hook stops `devcontainer up` [C], so the script warns and exits 0. It only replaces or removes links that point into its own clone.
+A failing hook stops `devcontainer up` [C], so the script warns and exits 0. It only removes links that point into its own clone. It also never changes the origin of a clone: that could send a later push to the wrong repo.
 
 ## Risks / Trade-offs
 

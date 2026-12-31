@@ -39,7 +39,9 @@
         }
     },
     "alpine": {
-        "image": "mcr.microsoft.com/devcontainers/base:alpine-3.21",
+        "build": {
+            "dockerfile": "Dockerfile"
+        },
         "features": {
             "agent-skills": {
                 "agents": "claude"

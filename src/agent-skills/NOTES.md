@@ -62,7 +62,7 @@ The clone is in `~/.config/agent-skills/repo`, or in `$XDG_CONFIG_HOME` if that'
 - Run `agent-skills-update` to pull right away.
 - While the clone has uncommitted changes, it isn't updated.
 - **Push your changes before you rebuild the container**, or put `~/.config` on a volume. Otherwise they're gone.
-- To switch to another repo, remove the clone and run `agent-skills-update`.
+- To switch to another repo, push your changes, remove the clone and start the container again. The feature never changes the address of a clone that's already there.
 
 ## Good to know
 

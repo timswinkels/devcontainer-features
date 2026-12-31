@@ -53,10 +53,29 @@ check "a link of something else is kept" test -L "$skills/foreign"
 
 check "without a repo it updates the clone that is there" bash -c "unset AGENT_SKILLS_REPO; agent-skills-update | grep -q 'Agent skills: 1 linked'"
 
-git clone -q /tmp/origin /tmp/moved
-check "a new address of the same repo works" bash -c "AGENT_SKILLS_REPO=/tmp/moved agent-skills-update && [ \"\$(git -C $clone config remote.origin.url)\" = /tmp/moved ]"
-bash make-repo.sh /tmp/other && git -C /tmp/other commit -q --allow-empty --amend -m other
-check "another repo does not replace the clone" bash -c "AGENT_SKILLS_REPO=/tmp/other agent-skills-update 2>&1 | grep -q 'To switch to /tmp/other, remove it' && test -e $skills/three/SKILL.md"
+export AGENT_SKILLS_REPO=https://user:secret-token@127.0.0.1:9/other.git
+check "run with another repo" update
+check "the clone keeps its address" test "$(git -C "$clone" config remote.origin.url)" = /tmp/origin
+check "it says how to switch" grep -q "is a clone of /tmp/origin, not of https://127.0.0.1:9/other.git" /tmp/update.log
+export AGENT_SKILLS_REPO=/tmp/origin
+
+echo ignored > "$clone/.git/info/exclude" && touch "$clone/skills/three/ignored"
+git -C /tmp/origin rm -qr skills/three && git -C /tmp/origin commit -qm "no three"
+check "run after removing a skill that has ignored files" update
+check "its link is gone" test ! -L "$skills/three"
+
+rm -rf "$clone" "$skills"
+for i in $(seq 20); do mkdir -p "/tmp/origin/skills/many-$i" && echo many > "/tmp/origin/skills/many-$i/SKILL.md"; done
+commit many
+agent-skills-update & agent-skills-update & wait
+check "two runs at once leave the clone clean" test -z "$(git -C "$clone" status --porcelain)"
+check "two runs at once link everything" test "$(find -L "$skills" -name SKILL.md | wc -l)" -eq 21
+
+printf '#!/bin/sh\necho "$@" > /tmp/ssh.log\nexit 1\n' > /tmp/fake-ssh && chmod +x /tmp/fake-ssh
+printf '[core]\n\tsshCommand = /tmp/fake-ssh\n' > /tmp/included && git config --global include.path /tmp/included
+rm -rf "$clone"
+check "run with an SSH URL" bash -c "AGENT_SKILLS_REPO=ssh://git@127.0.0.1/x.git agent-skills-update"
+check "it uses the SSH command from the git config and never asks for input" grep -q "BatchMode=yes" /tmp/ssh.log
 
 rm -rf "$clone" && mkdir "$clone"
 check "a folder that is not a clone is left alone" bash -c "agent-skills-update 2>&1 | grep -q 'not a git repo' && test -d $clone"

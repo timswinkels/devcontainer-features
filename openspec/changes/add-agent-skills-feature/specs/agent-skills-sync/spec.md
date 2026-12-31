@@ -25,8 +25,12 @@ The script SHALL use `AGENT_SKILLS_REPO`, else the `repo` option, else the origi
 - **THEN** the variable is used
 
 #### Scenario: Another repo than the clone
-- **WHEN** the configured URL points to an unrelated repo
-- **THEN** the clone is kept, and a warning says how to switch
+- **WHEN** the configured URL differs from the origin of the clone
+- **THEN** the clone keeps its origin and is updated from there, and a warning says how to switch
+
+#### Scenario: Two attaches at once
+- **WHEN** two runs start at the same moment
+- **THEN** the clone has no uncommitted changes afterwards, and all skills are linked
 
 ### Requirement: Private repos
 The script SHALL use the git and SSH setup of the container, and SHALL include the host keys of github.com and gitlab.com. It SHALL NOT wait for input, and SHALL leave out credentials when it prints a URL.
@@ -59,7 +63,7 @@ An unknown agent SHALL fail the build with a message that lists the accepted nam
 - **THEN** the build fails, and the message names `cursor`
 
 ### Requirement: Existing files are safe
-The script SHALL only replace or remove links that point into its clone. It SHALL NOT pull while the clone has uncommitted changes.
+The script SHALL only remove links that point into its clone, and SHALL NOT replace anything. It SHALL NOT pull while the clone has uncommitted changes.
 
 #### Scenario: Name already taken
 - **WHEN** a skill, subagent or instructions file with the same name exists

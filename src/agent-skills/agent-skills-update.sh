@@ -31,54 +31,64 @@ remote_git() {
     fi
 }
 export GIT_TERMINAL_PROMPT=0
-ssh_command="${GIT_SSH_COMMAND:-$(git config --global core.sshCommand || echo ssh)}"
+# This variable overrides the user's own setting, so start from that
+ssh_command="${GIT_SSH_COMMAND:-$(git -C "$([ -e "${clone}/.git" ] && echo "${clone}" || echo /)" config core.sshCommand || echo ssh)}"
 export GIT_SSH_COMMAND="${ssh_command} -o BatchMode=yes -o ConnectTimeout=10 -o 'GlobalKnownHostsFile=/etc/ssh/ssh_known_hosts ${SHARE_DIR}/known_hosts'"
+
+# Two windows can attach at the same moment. -T and -n keep mv and ln from creating something
+# inside a folder that the other run just made.
 
 get_repo() {
     # Clone next to the final place, so an interrupted clone is never taken for a complete one
     new="${clone}.new.$$"
     trap 'rm -rf "${new}"' EXIT
+    trap 'exit 0' HUP INT TERM
     mkdir -p "${clone%/*}" || stop "could not create ${clone%/*}"
     remote_git clone -q -- "${repo}" "${new}" || stop "could not clone $(printable "${repo}")"
-    [ -e "${clone}" ] || mv "${new}" "${clone}" || stop "could not create ${clone}"
+    mv -T "${new}" "${clone}" 2>/dev/null || [ -e "${clone}/.git" ] || stop "could not create ${clone}"
 }
 
 update_repo() {
-    if [ -n "$(git -C "${clone}" status --porcelain)" ]; then
+    if ! changes="$(git -C "${clone}" status --porcelain)"; then
+        warn "could not read ${clone}, so it is not updated"
+        return
+    fi
+    origin="$(git -C "${clone}" config remote.origin.url)"
+    if [ -n "${repo}" ] && [ "${repo}" != "${origin}" ]; then
+        warn "${clone} is a clone of $(printable "${origin}"), not of $(printable "${repo}"). To switch, push your changes in it, remove it and start the container again"
+    fi
+    if [ -n "${changes}" ]; then
         warn "${clone} has uncommitted changes, so it is not updated"
         return
     fi
-    old="$(git -C "${clone}" config remote.origin.url)"
-    [ -z "${repo}" ] || [ "${repo}" = "${old}" ] || git -C "${clone}" remote set-url origin "${repo}"
-    remote_git -C "${clone}" pull -q --ff-only && return
-    warn "could not update ${clone}"
-    if [ -n "${repo}" ] && [ "${repo}" != "${old}" ]; then
-        git -C "${clone}" remote set-url origin "${old}"
-        warn "it is a clone of $(printable "${old}"). To switch to $(printable "${repo}"), remove it and run agent-skills-update"
-    fi
+    # Before git 2.27, pull.rebase wins over --ff-only
+    remote_git -C "${clone}" pull -q --no-rebase --ff-only || warn "could not update ${clone}"
 }
 
-# usage: link <path in the repo> <target>. Only ever replaces a link into the clone.
+# usage: link <path in the repo> <target>. Never replaces what is there.
 link() {
     [ -e "${clone}/$1" ] || return 1
-    case "$(readlink "$2")" in
-        "${clone}/$1") return 0 ;;
-        "${clone}"/*) rm "$2" ;;
-    esac
+    is_linked "$@" && return 0
     if [ -e "$2" ] || [ -L "$2" ]; then
         warn "$2 already exists, so the one from the repo is not used"
         return 1
     fi
-    if ! { mkdir -p "${2%/*}" && ln -s "${clone}/$1" "$2"; }; then
-        warn "could not create $2"
-        return 1
-    fi
+    mkdir -p "${2%/*}" && ln -sn "${clone}/$1" "$2" 2>/dev/null
+    is_linked "$@" && return 0
+    warn "could not create $2"
+    return 1
 }
 
-# Removes the links in a folder whose file is gone from the repo
+is_linked() {
+    [ "$(readlink "$2")" = "${clone}/$1" ]
+}
+
+# Removes the links in a folder whose file is gone from the repo. The folder of a removed skill can
+# stay behind in the clone, with files that git ignores.
 clean() {
     for item in "$1"/*; do
         case "$(readlink "${item}")" in
+            "${clone}"/skills/*) [ -e "${item}/SKILL.md" ] || rm "${item}" ;;
             "${clone}"/*) [ -e "${item}" ] || rm "${item}" ;;
         esac
     done
