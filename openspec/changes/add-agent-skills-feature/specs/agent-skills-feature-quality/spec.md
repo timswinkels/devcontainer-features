@@ -1,0 +1,35 @@
+# Spec Delta
+
+## Purpose
+
+Keeps the `agent-skills` feature conformant with the Dev Container Features spec, documented and portable, with tests that check what a user can observe.
+
+## ADDED Requirements
+
+### Requirement: Metadata and versioning
+`src/agent-skills/devcontainer-feature.json` SHALL have `id` `agent-skills` and a semver `version`, starting at `1.0.0`. It SHALL NOT declare `dependsOn`.
+
+#### Scenario: First release
+- **WHEN** the feature is published for the first time
+- **THEN** `ghcr.io/timswinkels/devcontainer-features/agent-skills:1` resolves to `1.0.0`
+
+### Requirement: Portable
+The feature SHALL work with apt, apk, dnf and yum images, with GNU and BusyBox tools, and without Node.
+
+#### Scenario: Slim image
+- **WHEN** the image has no git, SSH client, CA certificates or Node
+- **THEN** the build installs the first three, and the skills are linked
+
+### Requirement: User documentation
+`NOTES.md` SHALL cover the repo layout, both ways to set the repo, private repos, how to update and edit, and when nothing is updated. The repo `README.md` SHALL list the feature with an example and its options.
+
+#### Scenario: Reader has a private repo
+- **WHEN** a reader opens NOTES.md
+- **THEN** it says what the container needs for an SSH and for an HTTPS URL
+
+### Requirement: Tests without network or secrets
+The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on every push to `main` and every pull request.
+
+#### Scenario: Test run
+- **WHEN** `devcontainer features test -f agent-skills .` runs without access to a private repo
+- **THEN** every check passes

@@ -58,6 +58,29 @@ Installs the official prebuilt [Neovim](https://neovim.io) release for x86_64 or
 
 It needs a glibc-based image with a recent glibc (2.34 or newer for Neovim 0.13). Alpine and other musl images aren't supported. See [src/neovim/NOTES.md](src/neovim/NOTES.md) for details.
 
+### `agent-skills`
+
+Clones a git repo with your agent skills when the container starts, keeps it up to date, and links the skills for your coding agents. Works with public and private repos, and doesn't need Node.
+
+```jsonc
+{
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+        "ghcr.io/timswinkels/devcontainer-features/agent-skills:1": {
+            "repo": "https://github.com/you/your-skills",
+            "agents": "claude"
+        }
+    }
+}
+```
+
+| Option | Description | Type | Default |
+| --- | --- | --- | --- |
+| `repo` | Git URL of the repo with your skills in `skills/<name>/`. The variable `AGENT_SKILLS_REPO` wins over it. | string | |
+| `agents` | Agents that also get their own files from the repo, such as subagents and global instructions: `claude`, `codex` and `opencode`, separated by commas. Claude Code needs this for skills too. | string | |
+
+See [src/agent-skills/NOTES.md](src/agent-skills/NOTES.md) for the repo layout and private repos.
+
 ## Other features I use
 
 [jsburckhardt/devcontainer-features](https://github.com/jsburckhardt/devcontainer-features) has an excellent list of features for command-line tools. These are the ones I use by default:
@@ -78,6 +101,8 @@ Each feature has its own folder under `src`, with at least a `devcontainer-featu
 
 ```
 ├── src
+│   ├── agent-skills
+│   │   └── ...                      # same layout as rex
 │   ├── neovim
 │   │   ├── devcontainer-feature.json
 │   │   ├── install.sh
@@ -87,6 +112,8 @@ Each feature has its own folder under `src`, with at least a `devcontainer-featu
 │       ├── install.sh
 │       └── NOTES.md
 └── test
+    ├── agent-skills
+    │   └── ...                      # same layout as rex
     ├── neovim
     │   └── ...                      # same layout as rex
     └── rex
@@ -97,7 +124,7 @@ Each feature has its own folder under `src`, with at least a `devcontainer-featu
 
 ## Testing
 
-Open this repo in its dev container (it has Docker and the devcontainer CLI), then run the tests for one feature (`rex` or `neovim`):
+Open this repo in its dev container (it has Docker and the devcontainer CLI), then run the tests for one feature (`rex`, `neovim` or `agent-skills`):
 
 ```sh
 # Auto-generated test against one base image
