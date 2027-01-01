@@ -1,6 +1,6 @@
 {
     "id": "agent-skills",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Agent skills from a git repo",
     "description": "Clones a git repo with your agent skills when you open the container, keeps it up to date, and links the skills for Claude Code, Codex, opencode and other coding agents.",
     "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/agent-skills",

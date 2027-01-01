@@ -33,11 +33,15 @@ The script SHALL use `AGENT_SKILLS_REPO`, else the `repo` option, else the origi
 - **THEN** the clone has no uncommitted changes afterwards, and all skills are linked
 
 ### Requirement: Private repos
-The script SHALL use the git and SSH setup of the container, and SHALL include the host keys of github.com and gitlab.com. It SHALL NOT wait for input, and SHALL leave out credentials when it prints a URL.
+The script SHALL use the git and SSH setup of the container, and SHALL include the host keys of github.com and gitlab.com. It SHALL NOT wait for input, and SHALL leave out credentials when it prints an http or https URL, also in git's errors.
 
 #### Scenario: SSH with an agent
 - **WHEN** the container has an ssh-agent with access to a private GitHub repo and no `known_hosts`
 - **THEN** the repo is cloned
+
+#### Scenario: Refused token
+- **WHEN** the URL is `https://<token>@host/...` and the server refuses the token
+- **THEN** the output has git's error, without the token
 
 ### Requirement: Shared skills
 Every folder in `skills/` that has a `SKILL.md` SHALL be linked in `~/.agents/skills`.

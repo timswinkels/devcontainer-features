@@ -17,18 +17,26 @@ stop() {
     exit 0
 }
 
-# Leaves out a password or token in an https URL
+# Leaves out a password or token in every https URL in the text
 printable() {
-    printf '%s' "$1" | sed 's#^\(http[s]*://\)[^/@]*@#\1#'
+    printf '%s' "$1" | sed 's#\(http[s]*://\)[^/[:space:]]*@#\1#g'
 }
 
 # For the git commands that use the network: never wait for input, or for a server that is gone
 remote_git() {
     if command -v timeout >/dev/null 2>&1; then
-        timeout 120 git "$@"
+        set -- timeout 120 git "$@"
     else
-        git "$@"
+        set -- git "$@"
     fi
+    # git can repeat the URL in its errors, and then it prints a token that is used as the user name.
+    # $(...) would wait for the processes that BusyBox's timeout leaves behind, so this uses a file.
+    errors="$(mktemp)" || return 1
+    "$@" 2>"${errors}"
+    status=$?
+    [ ! -s "${errors}" ] || warn "$(printable "$(cat "${errors}")")"
+    rm -f "${errors}"
+    return "${status}"
 }
 export GIT_TERMINAL_PROMPT=0
 # This variable overrides the user's own setting, so start from that
@@ -41,7 +49,8 @@ export GIT_SSH_COMMAND="${ssh_command} -o BatchMode=yes -o ConnectTimeout=10 -o 
 get_repo() {
     # Clone next to the final place, so an interrupted clone is never taken for a complete one
     new="${clone}.new.$$"
-    trap 'rm -rf "${new}"' EXIT
+    errors=""
+    trap 'rm -rf "${new}" "${errors}"' EXIT
     trap 'exit 0' HUP INT TERM
     mkdir -p "${clone%/*}" || stop "could not create ${clone%/*}"
     remote_git clone -q -- "${repo}" "${new}" || stop "could not clone $(printable "${repo}")"

@@ -10,4 +10,11 @@ check "nothing is left behind" bash -c "[ -z \"\$(ls -A ~/.config/agent-skills)\
 check "it succeeds with a warning" bash -c "agent-skills-update 2>&1 | grep -q 'could not clone https://127.0.0.1:9/skills.git'"
 check "it does not print the token" bash -c "! agent-skills-update 2>&1 | grep -q secret-token"
 
+# git prints a token that is the user name when a server refuses it. The %0a makes git repeat the URL
+# without such a server.
+export AGENT_SKILLS_REPO=https://secret-token@127.0.0.1:9/skills%0a.git
+check "run with a token as the user name" bash -c "agent-skills-update > /tmp/update.log 2>&1"
+check "it does not print that token" bash -c "! grep -q secret-token /tmp/update.log"
+check "it prints git's error" grep -q "cannot be parsed: https://127.0.0.1:9/skills%0a.git" /tmp/update.log
+
 reportResults
