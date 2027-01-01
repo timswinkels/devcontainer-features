@@ -39,6 +39,10 @@ The script SHALL use the git and SSH setup of the container, and SHALL include t
 - **WHEN** the container has an ssh-agent with access to a private GitHub repo and no `known_hosts`
 - **THEN** the repo is cloned
 
+#### Scenario: Space in the URL
+- **WHEN** an http or https URL has a space in it, which git refuses
+- **THEN** the script says so without printing the URL, and doesn't use it
+
 #### Scenario: Refused token
 - **WHEN** the URL is `https://<token>@host/...` and the server refuses the token
 - **THEN** the output has git's error, without the token

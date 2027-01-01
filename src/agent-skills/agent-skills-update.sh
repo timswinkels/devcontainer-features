@@ -17,10 +17,9 @@ stop() {
     exit 0
 }
 
-# Leaves out a password or token in every http or https URL in the text. It can have a / in it, and in
-# a text that is only a URL also a space.
+# Leaves out a password or token in every http or https URL in the text, also one with a / in it
 printable() {
-    printf '%s' "$1" | sed -e 's#^\(https*://\).*@#\1#I' -e 's#\(https*://\)[^[:space:]]*@#\1#gI'
+    printf '%s' "$1" | sed 's#\(https*://\)[^[:space:]]*@#\1#gI'
 }
 
 # For the git commands that use the network: never wait for input, or for a server that is gone
@@ -135,6 +134,13 @@ link_instructions() {
 
 command -v git >/dev/null 2>&1 || stop "git is not installed"
 repo="${AGENT_SKILLS_REPO:-$(cat "${SHARE_DIR}/repo" 2>/dev/null)}"
+# Git refuses such a URL too, but printable can't find the end of a password with a space in it
+case "${repo}" in
+    [Hh][Tt][Tt][Pp]*://*[[:space:]]*)
+        warn "the repo URL has a space in it, so it is not used. Write %20 instead"
+        repo=""
+        ;;
+esac
 
 if [ -e "${clone}/.git" ]; then
     update_repo

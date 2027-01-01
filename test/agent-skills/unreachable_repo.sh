@@ -23,4 +23,8 @@ check "run with a / in the password" bash -c "agent-skills-update > /tmp/update.
 check "it does not print that password" bash -c "! grep -q secret /tmp/update.log"
 check "it still names the repo" grep -q "could not clone https://127.0.0.1:9/skills.git" /tmp/update.log
 
+export AGENT_SKILLS_REPO="https://user:secret/to ken@127.0.0.1:9/skills.git"
+check "run with a space in the URL" bash -c "agent-skills-update > /tmp/update.log 2>&1"
+check "it only says that there is a space" bash -c "grep -q 'has a space in it' /tmp/update.log && ! grep -qE 'secret|ken@' /tmp/update.log"
+
 reportResults
