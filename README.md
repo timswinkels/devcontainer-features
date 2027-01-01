@@ -140,6 +140,8 @@ mkdir -p ~/.cache/dctest
 TMPDIR=~/.cache/dctest devcontainer features test -f neovim -i mcr.microsoft.com/devcontainers/base:ubuntu .
 ```
 
+In CI, a `neovim` job can fail for a change that is fine. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again.
+
 ## Publishing
 
 1. In the repo settings on GitHub, go to **Settings > Actions > General** and turn on **Allow GitHub Actions to create and approve pull requests**. The release workflow uses this to open a PR with the generated docs.
