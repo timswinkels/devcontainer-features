@@ -32,10 +32,19 @@ The feature SHALL work with apt, apk, dnf and yum images, with GNU and BusyBox t
 - **THEN** it says what the container needs for an SSH and for an HTTPS URL
 
 ### Requirement: Tests without network or secrets
-The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on x86_64 and arm64, on every push to `main`, on every pull request, once a week and before a release. The release SHALL publish only when they pass. Two cases are not part of `devcontainer features test`:
-- an unknown agent: `test/_global/bad-values.sh` covers it, also in CI but on x86_64 only
-- `devcontainer up` on a container that is already running: this is checked by hand
+The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on x86_64 and arm64, on every push to `main`, on every pull request, once a week and before a release. The release SHALL publish only when they pass.
 
 #### Scenario: Test run
 - **WHEN** `devcontainer features test -f agent-skills .` runs without access to a private repo
 - **THEN** every check passes
+
+#### Scenario: Unknown agent
+- **WHEN** `test/_global/bad-values.sh` runs, which CI does on x86_64
+- **THEN** an unknown agent stops `install.sh` with an error that names it
+
+### Requirement: Checks verified by hand
+`devcontainer up` on a container that is already running has no automated test. It SHALL be checked by hand when a change touches it.
+
+#### Scenario: Change to when the script runs
+- **WHEN** a change touches the lifecycle commands in `devcontainer-feature.json`
+- **THEN** `devcontainer up` on a running container has been checked before the release

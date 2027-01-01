@@ -46,7 +46,7 @@ NOTES.md SHALL cover what the feature installs and does not install, every optio
 - **THEN** a "Known limitations" section lists the version-pinning, rebuild-persistence and Tailscale gaps
 
 ### Requirement: Behavior tests for defaults
-The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior with default options: `rex` on the PATH, `rex version` succeeds, a server is running for the remote user after container start, no TCP listener is open, and the `xterm-rex` terminfo entry resolves.
+The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior with default options: `rex` on the PATH, `rex version` succeeds, a server is running for the remote user after container start, no TCP listener is open, and the `xterm-rex` terminfo entry resolves and comes with Rex's SSH setting.
 
 #### Scenario: Default test run
 - **WHEN** `devcontainer features test -f rex --skip-scenarios -i mcr.microsoft.com/devcontainers/base:ubuntu .` runs
@@ -58,7 +58,7 @@ The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior wit
 - `preview_channel`: rex runs.
 - `http_connection`: the TCP listener on the default port answers `rex -S http://127.0.0.1:7297 ls`.
 - `http_custom_port`: listener on the custom port.
-- `no_terminfo`: no feature-installed `xterm-rex` entry.
+- `no_terminfo`: no feature-installed `xterm-rex` entry or SSH setting.
 - `alpine`: install and server start on Alpine.
 
 #### Scenario: Scenario run
@@ -78,6 +78,16 @@ The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior wit
 #### Scenario: New Rex release
 - **WHEN** a new Rex release breaks the default install and this repo doesn't change
 - **THEN** the next weekly run fails
+
+### Requirement: Checks verified by hand
+These scenarios have no automated test. They SHALL be checked by hand when a change touches them:
+- `rex-install`: Reachable from a non-interactive SSH session, No service units, No supported package manager, Unsupported platform, Download fails, OpenSSH client older than 7.8, Image without an ssh client
+- `rex-host-access`: Host connects over SSH, Host connects over HTTP, After a rebuild
+- `rex-server-lifecycle`: Restart, Started by Docker itself, Server already running with the right listeners
+
+#### Scenario: Change to the server start
+- **WHEN** a change touches how the feature starts the server
+- **THEN** the listed scenarios of `rex-server-lifecycle` have been checked before the release
 
 ### Requirement: Tests do not assert on implementation details
 Tests SHALL NOT check the content of generated scripts (for example grepping for `START_SERVER="true"`). They SHALL check processes, listeners, commands and files that a user can observe.

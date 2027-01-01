@@ -98,11 +98,10 @@ Tests SHALL NOT check the content of `install.sh` or any generated file. They SH
 - **THEN** the next weekly run fails
 
 ### Requirement: Checks verified by hand
-Cases that CI doesn't cover SHALL be checked by hand before each release, and the result recorded in the change's tasks. That means these build failures:
-- a version that doesn't exist
-- Alpine
-- glibc too old
+Scenarios that CI doesn't cover SHALL be checked by hand before each release, and the result recorded in the change's tasks. These scenarios of `neovim-install` have no automated test:
+- builds that fail: Release does not exist, Unsupported architecture, Alpine, glibc too old, Checksum mismatch, Checksum unavailable
+- builds that succeed: Reinstall, curl without CA certificates
 
 #### Scenario: Release checklist
 - **WHEN** a version of the feature is prepared for release
-- **THEN** each of these failure cases has been run and fails with its specified message
+- **THEN** each of these scenarios has been run, with the result that `neovim-install` describes

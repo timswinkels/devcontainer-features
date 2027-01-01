@@ -78,7 +78,7 @@ The feature SHALL fetch the installer over HTTPS and SHALL rely on the installer
 - **THEN** the build fails with a non-zero exit and no partial `rex` binary is left on the PATH
 
 ### Requirement: Terminfo entry
-When `installTerminfo` is `true` (the default), the feature SHALL install Rex's `xterm-rex` terminfo entry system-wide at build time, so that terminals the in-container server opens can claim `TERM=xterm-rex`. It SHALL also install Rex's system-wide SSH setting, which makes `ssh` send `xterm-256color` instead of `xterm-rex` to hosts that Rex doesn't know to have the entry. If that full setup fails, for example with an OpenSSH client older than 7.8, the feature SHALL install the entry only. When `false`, the feature SHALL install neither.
+When `installTerminfo` is `true` (the default), the feature SHALL install Rex's `xterm-rex` terminfo entry system-wide at build time, so that terminals the in-container server opens can claim `TERM=xterm-rex`. It SHALL also install Rex's system-wide SSH setting, which makes `ssh` send `xterm-256color` instead of `xterm-rex` to hosts that Rex doesn't know to have the entry. When `false`, the feature SHALL install neither.
 
 #### Scenario: Default
 - **WHEN** the feature is installed with no options
@@ -89,6 +89,10 @@ When `installTerminfo` is `true` (the default), the feature SHALL install Rex's 
 #### Scenario: Turned off
 - **WHEN** the feature is installed with `"installTerminfo": false`
 - **THEN** the feature adds no `xterm-rex` entry and no SSH setting, and the build still succeeds
+
+#### Scenario: OpenSSH client older than 7.8
+- **WHEN** the image has an `ssh` client that refuses Rex's SSH setting
+- **THEN** the feature installs the entry only, and the build still succeeds
 
 #### Scenario: Image without an ssh client
 - **WHEN** the image has no `ssh` client
