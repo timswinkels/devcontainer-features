@@ -48,9 +48,10 @@ fi
 # The Rex install script needs a downloader (curl or wget), tar, gzip and sha256sum.
 # Only install what is missing.
 missing=""
-if ! command -v curl >/dev/null 2>&1; then
-    missing="${missing} curl ca-certificates"
-fi
+command -v curl >/dev/null 2>&1 || missing="${missing} curl"
+# curl can be present without a CA bundle (libcurl only recommends it on Debian).
+[ -s /etc/ssl/certs/ca-certificates.crt ] || [ -s /etc/pki/tls/certs/ca-bundle.crt ] ||
+    missing="${missing} ca-certificates"
 command -v tar >/dev/null 2>&1 || missing="${missing} tar"
 command -v gzip >/dev/null 2>&1 || missing="${missing} gzip"
 command -v sha256sum >/dev/null 2>&1 || missing="${missing} coreutils"

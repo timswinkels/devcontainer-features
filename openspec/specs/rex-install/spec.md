@@ -37,8 +37,12 @@ The feature SHALL install from the release channel given in the `channel` option
 The feature SHALL install the tools that the Rex installer needs (an HTTPS downloader with CA certificates, `tar`, `gzip`, `sha256sum`) through the image's package manager only when they are missing. It SHALL support `apt-get`, `apk`, `dnf` and `yum`. It SHALL remove apt package lists it downloaded.
 
 #### Scenario: Tools already present
-- **WHEN** the base image already has curl, tar, gzip and sha256sum
+- **WHEN** the base image already has curl, a CA bundle, tar, gzip and sha256sum
 - **THEN** the feature runs no package manager command
+
+#### Scenario: curl without CA certificates
+- **WHEN** the base image has curl but no CA bundle
+- **THEN** the feature installs `ca-certificates` before its first download
 
 #### Scenario: No supported package manager
 - **WHEN** a prerequisite is missing and none of apt-get, apk, dnf or yum exists

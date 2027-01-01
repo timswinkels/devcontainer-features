@@ -54,5 +54,13 @@
                 "connection": "http"
             }
         }
+    },
+    "curl_without_certificates": {
+        "build": {
+            "dockerfile": "Dockerfile"
+        },
+        "features": {
+            "rex": {}
+        }
     }
 }

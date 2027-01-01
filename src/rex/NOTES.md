@@ -109,7 +109,7 @@ Each container needs its own port on your machine. Keep the container side the s
 ## Supported systems
 
 - Architectures: x86-64 with SSE4.2 (amd64) and ARM64 (aarch64).
-- Distros: images with glibc 2.26 or later (Debian, Ubuntu, Fedora, RHEL-based), and Alpine 3.21 or later. Missing tools (curl, tar, gzip, sha256sum) are installed with the image's package manager.
+- Distros: images with glibc 2.26 or later (Debian, Ubuntu, Fedora, RHEL-based), and Alpine 3.21 or later. Missing tools (curl, CA certificates, tar, gzip, sha256sum) are installed with the image's package manager.
 - Tested with Docker Desktop on macOS and the devcontainer CLI.
 
 ## Known limitations
@@ -117,6 +117,10 @@ Each container needs its own port on your machine. Keep the container side the s
 - **No exact version pinning.** Rex's installer takes a release channel, not a version, so each image build gets the channel's latest release.
 - **Sessions don't survive a rebuild.** Rex keeps its state in the remote user's home folder inside the container. Rebuilding the container starts with an empty server.
 - **No Tailscale mode.** Rex's built-in Tailscale listener isn't offered as an option yet.
+
+## Changes in 1.1.1
+
+- The build no longer fails on an image that has curl but no CA certificates. The feature now installs them.
 
 ## Changes in 1.1.0
 

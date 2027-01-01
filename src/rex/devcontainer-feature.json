@@ -1,6 +1,6 @@
 {
     "id": "rex",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "Rex server (unofficial)",
     "description": "Installs the Rex binary from Superlogical and starts a Rex server when the container starts, so the Rex app on your machine can connect to it. This is a community feature. It is not made or supported by Superlogical.",
     "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/rex",
