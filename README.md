@@ -25,7 +25,7 @@ With `connection: "http"` the server listens on a port the Rex app can reach dir
 
 Then add `http://localhost:7297` in the Rex app (**Add Remote Host…**). The default, `connection: "ssh"`, opens no port and connects through the `sshd` feature instead. NOTES.md has a full example for each mode.
 
-> **Warning:** in `http` mode, anything that can reach the port gets a shell as the container user. Never publish it as a bare `"appPort": [7297]`.
+> **Warning:** in `http` mode, anything that can reach the port gets a shell as the container user. Always publish the port with the `127.0.0.1:` prefix, because `"7297:7297"` listens on every address of your computer.
 
 | Option | Description | Type | Default |
 | --- | --- | --- | --- |

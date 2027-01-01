@@ -24,7 +24,7 @@ If the server can't start, the container start fails with a message that says wh
 
 Rex listens only on a Unix socket by default. That socket can't be reached from outside the container, so pick one of two ways in with the `connection` option.
 
-A feature can't publish ports itself. In both cases you add the port to your `devcontainer.json`. The examples use `appPort` with a `127.0.0.1:` prefix, which works with the devcontainer CLI and publishes the port on your machine's loopback address only.
+A feature can't publish ports itself. In both cases you publish the port in your own configuration. The examples use `appPort` with a `127.0.0.1:` prefix, which works with the devcontainer CLI and publishes the port on your machine's loopback address only. `appPort` does nothing in a Docker Compose project. There the service needs its own `ports` entry, for `http` mode `ports: ["127.0.0.1:7297:7297"]`.
 
 ### `connection: "ssh"` (default)
 
@@ -66,7 +66,7 @@ Then connect with the address `ssh://rex-devcontainer`:
 
 ### `connection: "http"`
 
-> **Warning: no authentication.** The HTTP listener lets in every caller with full access: a shell as the remote user, and file copy. Anything that can reach the port can use it, including other containers on the same Docker network. Always publish the port on `127.0.0.1` as shown below, never as a bare `"appPort": [7297]`, which is open to your whole network.
+> **Warning: no authentication.** The HTTP listener lets in every caller with full access: a shell as the remote user, and file copy. Anything that can reach the port can use it, including other containers on the same Docker network. Always publish the port with the `127.0.0.1:` prefix, as shown below, because `"7297:7297"` listens on every address of your computer.
 
 The server also listens for plain HTTP on `httpPort` (default `7297`) inside the container:
 
