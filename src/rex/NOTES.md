@@ -28,7 +28,11 @@ A feature can't publish ports itself. In both cases you publish the port in your
 
 ### `connection: "ssh"` (default)
 
-The server opens no network port. Rex reaches it through an SSH server in the container and finds the server on its own. Add the official `sshd` feature, publish its port, and give the container your public key:
+The server opens no network port. Rex reaches it through an SSH server in the container and finds the server on its own.
+
+The official `sshd` feature only works with apt, so it needs a Debian or Ubuntu image. On another distro, install and start an SSH server yourself and publish the port it listens on, or use `connection: "http"`.
+
+On Debian or Ubuntu, add the `sshd` feature, publish its port, and give the container your public key:
 
 ```jsonc
 {
