@@ -8,7 +8,7 @@ The feature does three things:
 - It installs Rex's `xterm-rex` terminfo entry and an SSH setting in `/etc/ssh/ssh_config.d/50-rex.conf`, both for every user (`rex terminfo setup --system`), unless `installTerminfo` is `false`. With that setting, `ssh` in a Rex terminal sends `xterm-256color` instead of `xterm-rex` to hosts that Rex doesn't know to have the entry. With an OpenSSH client older than 7.8, the feature installs the entry only.
 - When a dev container tool starts the container, its `postStartCommand` runs `rex server start` as the dev container's remote user. The server detaches and keeps running after the command ends. Docker itself doesn't run `postStartCommand`. When Docker starts the container, for example with `docker restart`, the feature doesn't start the server again until the next `devcontainer up`.
 
-The feature checks option values at build time. An unknown `channel` or `connection`, or an `httpPort` that is not a number from 1 to 65535, fails the build with a message.
+The feature checks option values at build time. An unknown `channel` or `connection` fails the build with a message. So does an `httpPort` that is not a number from 1 to 65535, when `connection` is `http`.
 
 ### Server logs
 
