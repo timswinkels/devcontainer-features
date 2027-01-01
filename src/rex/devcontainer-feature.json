@@ -47,7 +47,7 @@
         "installTerminfo": {
             "type": "boolean",
             "default": true,
-            "description": "Install Rex's xterm-rex terminfo entry for every user in the image."
+            "description": "Install Rex's xterm-rex terminfo entry for every user in the image, and an SSH setting that keeps ssh from sending that name to hosts without the entry."
         }
     },
     "postStartCommand": "/usr/local/share/rex-feature/start-server.sh",

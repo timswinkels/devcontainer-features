@@ -33,7 +33,7 @@ Then add `http://localhost:7297` in the Rex app (**Add Remote Host…**). The de
 | `startServer` | Start a Rex server as the remote user when a dev container tool starts the container. | boolean | `true` |
 | `connection` | How your machine reaches the server: `ssh` (no network listener) or `http` (unauthenticated listener on `httpPort`). | string | `ssh` |
 | `httpPort` | Port inside the container for `connection: "http"`. | string | `7297` |
-| `installTerminfo` | Install Rex's `xterm-rex` terminfo entry for every user. | boolean | `true` |
+| `installTerminfo` | Install Rex's `xterm-rex` terminfo entry for every user, and an SSH setting that keeps `ssh` from sending that name to hosts without the entry. | boolean | `true` |
 
 See [src/rex/NOTES.md](src/rex/NOTES.md) for details.
 

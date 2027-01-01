@@ -5,7 +5,7 @@ This is a community feature. It is not made or supported by Superlogical. Rex it
 The feature does three things:
 
 - It installs the `rex` binary into `/usr/local/bin` with Rex's binary-only install (`--tarball`). It does not install the Rex distro package, systemd units or OpenRC services, because most containers have no init system.
-- It installs Rex's `xterm-rex` terminfo entry for every user (`rex terminfo setup --system`), unless `installTerminfo` is `false`.
+- It installs Rex's `xterm-rex` terminfo entry and an SSH setting in `/etc/ssh/ssh_config.d/50-rex.conf`, both for every user (`rex terminfo setup --system`), unless `installTerminfo` is `false`. With that setting, `ssh` in a Rex terminal sends `xterm-256color` instead of `xterm-rex` to hosts that Rex doesn't know to have the entry. With an OpenSSH client older than 7.8, the feature installs the entry only.
 - When a dev container tool starts the container, its `postStartCommand` runs `rex server start` as the dev container's remote user. The server detaches and keeps running after the command ends. Docker itself doesn't run `postStartCommand`. When Docker starts the container, for example with `docker restart`, the feature doesn't start the server again until the next `devcontainer up`.
 
 The feature checks option values at build time. An unknown `channel` or `connection`, or an `httpPort` that is not a number from 1 to 65535, fails the build with a message.
@@ -108,7 +108,7 @@ Each container needs its own port on your machine. Keep the container side the s
 | `startServer` | Start the server when a dev container tool starts the container (default `true`). With `false`, no server is started, but `rex` still starts one on its own when you use it. |
 | `connection` | `ssh` (default): no network listener. `http`: also listen on `httpPort` without authentication. See above. |
 | `httpPort` | Port inside the container for `connection: "http"` (default `7297`). |
-| `installTerminfo` | Install the `xterm-rex` terminfo entry for every user (default `true`). |
+| `installTerminfo` | Install the `xterm-rex` terminfo entry for every user, and an SSH setting that keeps `ssh` from sending that name to hosts without the entry (default `true`). |
 
 ## Supported systems
 
