@@ -25,7 +25,7 @@
         "startServer": {
             "type": "boolean",
             "default": true,
-            "description": "Start a Rex server as the remote user each time the container starts. Rex's own autostart is not affected."
+            "description": "Start a Rex server as the remote user when a dev container tool starts the container. Rex's own autostart is not affected."
         },
         "connection": {
             "type": "string",

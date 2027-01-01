@@ -6,7 +6,7 @@ The feature does three things:
 
 - It installs the `rex` binary into `/usr/local/bin` with Rex's binary-only install (`--tarball`). It does not install the Rex distro package, systemd units or OpenRC services, because most containers have no init system.
 - It installs Rex's `xterm-rex` terminfo entry for every user (`rex terminfo setup --system`), unless `installTerminfo` is `false`.
-- On every container start, its `postStartCommand` runs `rex server start` as the dev container's remote user. The server detaches and keeps running after the command ends.
+- When a dev container tool starts the container, its `postStartCommand` runs `rex server start` as the dev container's remote user. The server detaches and keeps running after the command ends. Docker itself doesn't run `postStartCommand`. When Docker starts the container, for example with `docker restart`, the feature doesn't start the server again until the next `devcontainer up`.
 
 The feature checks option values at build time. An unknown `channel` or `connection`, or an `httpPort` that is not a number from 1 to 65535, fails the build with a message.
 
@@ -101,7 +101,7 @@ Each container needs its own port on your machine. Keep the container side the s
 | Option | What it does |
 | --- | --- |
 | `channel` | Rex release channel: `stable` (default), `preview` or `snapshot`. |
-| `startServer` | Start the server on every container start (default `true`). With `false`, no server is started, but `rex` still starts one on its own when you use it. |
+| `startServer` | Start the server when a dev container tool starts the container (default `true`). With `false`, no server is started, but `rex` still starts one on its own when you use it. |
 | `connection` | `ssh` (default): no network listener. `http`: also listen on `httpPort` without authentication. See above. |
 | `httpPort` | Port inside the container for `connection: "http"` (default `7297`). |
 | `installTerminfo` | Install the `xterm-rex` terminfo entry for every user (default `true`). |
