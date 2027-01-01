@@ -83,11 +83,15 @@ Tests SHALL NOT check the content of `install.sh` or any generated file. They SH
 - **THEN** no test needs to change
 
 ### Requirement: CI coverage
-`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on every push to `main` and every pull request, just like rex. It SHALL also run `test/_global/bad-values.sh`, which checks that the build refuses a malformed version and a version older than 0.10.4.
+`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. It SHALL also run `test/_global/bad-values.sh`, on x86_64 only, which checks that the build refuses a malformed version and a version older than 0.10.4. All of these SHALL run on every push to `main`, on every pull request and once a week, just like rex.
 
 #### Scenario: Pull request
 - **WHEN** a pull request changes `src/neovim/`
-- **THEN** CI runs the neovim auto-generated tests, the scenario tests and `test/_global/bad-values.sh`, and a failure fails the check
+- **THEN** CI runs the neovim auto-generated tests and the scenario tests on x86_64 and arm64, and `test/_global/bad-values.sh` on x86_64, and a failure fails the check
+
+#### Scenario: New Neovim release
+- **WHEN** a new Neovim release breaks the default install and this repo doesn't change
+- **THEN** the next weekly run fails
 
 ### Requirement: Checks verified by hand
 Cases that CI doesn't cover SHALL be checked by hand before each release, and the result recorded in the change's tasks. That means these build failures:
@@ -95,8 +99,6 @@ Cases that CI doesn't cover SHALL be checked by hand before each release, and th
 - Alpine
 - glibc too old
 
-It also means an install on arm64, since CI runners are x86_64.
-
 #### Scenario: Release checklist
 - **WHEN** a version of the feature is prepared for release
-- **THEN** each of these failure cases has been run and fails with its specified message, and the default test passes on an arm64 host
+- **THEN** each of these failure cases has been run and fails with its specified message

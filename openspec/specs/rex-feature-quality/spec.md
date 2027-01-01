@@ -62,11 +62,18 @@ The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior wit
 - **THEN** every scenario passes
 
 ### Requirement: Tests for failures
-`test/_global/bad-values.sh` SHALL check that the build refuses an unknown channel, an unknown connection and, in `http` mode, an invalid port. It SHALL run in CI on every push to `main` and every pull request. The `http_connection` scenario SHALL check that the start command fails when another process has the port.
+`test/_global/bad-values.sh` SHALL check that the build refuses an unknown channel, an unknown connection and, in `http` mode, an invalid port. It SHALL run in CI on every push to `main`, on every pull request and once a week. The `http_connection` scenario SHALL check that the start command fails when another process has the port.
 
 #### Scenario: Bad values
 - **WHEN** `test/_global/bad-values.sh` runs
 - **THEN** each bad value stops `install.sh` with an error that names the value
+
+### Requirement: CI coverage
+`.github/workflows/test.yaml` SHALL run the rex auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. They SHALL run on every push to `main`, on every pull request and once a week.
+
+#### Scenario: New Rex release
+- **WHEN** a new Rex release breaks the default install and this repo doesn't change
+- **THEN** the next weekly run fails
 
 ### Requirement: Tests do not assert on implementation details
 Tests SHALL NOT check the content of generated scripts (for example grepping for `START_SERVER="true"`). They SHALL check processes, listeners, commands and files that a user can observe.

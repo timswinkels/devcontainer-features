@@ -144,7 +144,9 @@ TMPDIR=~/.cache/dctest devcontainer features test -f neovim -i mcr.microsoft.com
 
 To check that the features refuse bad option values, run `test/_global/bad-values.sh`. It needs only Docker, and runs each `install.sh` in throwaway containers without a network.
 
-In CI, a `neovim` job can fail for a change that is fine. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again.
+CI runs the feature tests on x86_64 and arm64, and `bad-values.sh` on x86_64 only. It does so on every push to `main` and every pull request. It also runs once a week, because `rex` and `neovim` follow the newest release and can break without a change here. GitHub turns off the schedule after 60 days without activity in the repo. To turn it on again, open the **CI - Test Features** workflow in the **Actions** tab and enable it.
+
+In CI, a `neovim` job can fail when nothing is wrong with the feature. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again.
 
 ## Publishing
 
