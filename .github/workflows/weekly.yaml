@@ -1,0 +1,15 @@
+name: "CI - Weekly Test"
+
+# This is a separate workflow, because GitHub disables a workflow with a schedule after 60 days without
+# activity in the repo. The tests of pull requests and releases have to keep running then.
+on:
+  # rex and neovim follow the newest release, so they can break without a change here.
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yaml
