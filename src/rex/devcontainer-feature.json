@@ -1,8 +1,8 @@
 {
     "id": "rex",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "Rex server (unofficial)",
-    "description": "Installs the Rex binary from Superlogical and starts a Rex server when the container starts, so the Rex app on your machine can connect to it. This is a community feature. It is not made or supported by Superlogical.",
+    "description": "Installs the Rex binary from Superlogical and starts a Rex server when you open the container, so the Rex app on your machine can connect to it. This is a community feature. It is not made or supported by Superlogical.",
     "documentationURL": "https://github.com/timswinkels/devcontainer-features/tree/main/src/rex",
     "keywords": [
         "rex",
@@ -25,7 +25,7 @@
         "startServer": {
             "type": "boolean",
             "default": true,
-            "description": "Start a Rex server as the remote user each time the container starts. Rex's own autostart is not affected."
+            "description": "Start a Rex server as the remote user when a dev container tool starts the container. Rex's own autostart is not affected."
         },
         "connection": {
             "type": "string",
@@ -47,7 +47,7 @@
         "installTerminfo": {
             "type": "boolean",
             "default": true,
-            "description": "Install Rex's xterm-rex terminfo entry for every user in the image."
+            "description": "Install Rex's xterm-rex terminfo entry for every user in the image, and an SSH setting that keeps ssh from sending that name to hosts without the entry."
         }
     },
     "postStartCommand": "/usr/local/share/rex-feature/start-server.sh",

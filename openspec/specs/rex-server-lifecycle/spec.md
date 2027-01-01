@@ -2,20 +2,25 @@
 
 ## Purpose
 
-Keeps a personal Rex server running as the dev container's remote user for the life of each container start, with the listeners the chosen connection mode needs. When it can't do that, it says so.
+Keeps a personal Rex server running as the dev container's remote user for the life of each container start by a dev container tool, with the listeners the chosen connection mode needs. When it can't do that, it says so.
 
 ## Requirements
 
-### Requirement: Server starts on every container start
-When `startServer` is `true` (the default), the feature SHALL start a Rex server through its `postStartCommand` each time the container starts, including after a stop/start or a restart.
+### Requirement: Server starts when a dev container tool starts the container
+When `startServer` is `true` (the default), the feature SHALL start a Rex server through its `postStartCommand` each time a dev container tool starts the container, including after a stop or a restart. When Docker itself starts the container, the feature SHALL NOT start a server until the next `devcontainer up`.
 
 #### Scenario: First start
 - **WHEN** a container with the feature is created and started
 - **THEN** `rex --autostart=false server status` run as the remote user exits 0 after the feature's `postStartCommand` has run
 
 #### Scenario: Restart
-- **WHEN** the container is stopped and started again
+- **WHEN** the container is stopped and started again with `devcontainer up`
 - **THEN** a server is running again after `postStartCommand`
+
+#### Scenario: Started by Docker itself
+- **WHEN** Docker itself starts the container, for example with `docker restart`
+- **THEN** the feature starts no server until the next `devcontainer up`
+- **AND** that `devcontainer up` runs `postStartCommand`, although the container is already running
 
 ### Requirement: Server runs as the remote user
 The server SHALL run as the dev container's remote user (`remoteUser`, or the container user when none is set), not as root unless that is the remote user. Its socket and state SHALL be in that user's default Rex locations.

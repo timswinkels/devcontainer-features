@@ -17,18 +17,31 @@ stop() {
     exit 0
 }
 
-# Leaves out a password or token in an https URL
+# Leaves out a password or token in every http or https URL in the text, also one with a / in it
 printable() {
-    printf '%s' "$1" | sed 's#^\(http[s]*://\)[^/@]*@#\1#'
+    printf '%s' "$1" | sed 's#\(https*://\)[^[:space:]]*@#\1#gI'
 }
 
 # For the git commands that use the network: never wait for input, or for a server that is gone
 remote_git() {
     if command -v timeout >/dev/null 2>&1; then
-        timeout 120 git "$@"
+        set -- timeout 120 git "$@"
     else
-        git "$@"
+        set -- git "$@"
     fi
+    # git can repeat the URL in its errors, and then it prints a token that is used as the user name.
+    # $(...) would wait for the processes that BusyBox's timeout leaves behind, so this uses a file.
+    # It is removed while it is open, so an interrupted run can't leave a token behind.
+    file="$(mktemp)" || return 1
+    exec 3>"${file}"
+    exec 4<"${file}"
+    rm -f "${file}"
+    "$@" 2>&3
+    status=$?
+    errors="$(cat <&4)"
+    exec 3>&- 4<&-
+    [ -z "${errors}" ] || warn "$(printable "${errors}")"
+    return "${status}"
 }
 export GIT_TERMINAL_PROMPT=0
 # This variable overrides the user's own setting, so start from that
@@ -121,6 +134,13 @@ link_instructions() {
 
 command -v git >/dev/null 2>&1 || stop "git is not installed"
 repo="${AGENT_SKILLS_REPO:-$(cat "${SHARE_DIR}/repo" 2>/dev/null)}"
+# Git refuses such a URL too, but printable can't find the end of a password with a space in it
+case "${repo}" in
+    [Hh][Tt][Tt][Pp]*://*[[:space:]]*)
+        warn "the repo URL has a space in it, so it is not used. Write %20 instead"
+        repo=""
+        ;;
+esac
 
 if [ -e "${clone}/.git" ]; then
     update_repo

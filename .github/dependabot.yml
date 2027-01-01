@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # This doesn't update the devcontainer CLI. Raise its version by hand, in the workflows and in .devcontainer.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

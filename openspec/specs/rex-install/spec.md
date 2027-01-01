@@ -37,8 +37,12 @@ The feature SHALL install from the release channel given in the `channel` option
 The feature SHALL install the tools that the Rex installer needs (an HTTPS downloader with CA certificates, `tar`, `gzip`, `sha256sum`) through the image's package manager only when they are missing. It SHALL support `apt-get`, `apk`, `dnf` and `yum`. It SHALL remove apt package lists it downloaded.
 
 #### Scenario: Tools already present
-- **WHEN** the base image already has curl, tar, gzip and sha256sum
+- **WHEN** the base image already has curl, a CA bundle, tar, gzip and sha256sum
 - **THEN** the feature runs no package manager command
+
+#### Scenario: curl without CA certificates
+- **WHEN** the base image has curl but no CA bundle
+- **THEN** the feature installs `ca-certificates` before its first download
 
 #### Scenario: No supported package manager
 - **WHEN** a prerequisite is missing and none of apt-get, apk, dnf or yum exists
@@ -74,16 +78,21 @@ The feature SHALL fetch the installer over HTTPS and SHALL rely on the installer
 - **THEN** the build fails with a non-zero exit and no partial `rex` binary is left on the PATH
 
 ### Requirement: Terminfo entry
-When `installTerminfo` is `true` (the default), the feature SHALL install Rex's `xterm-rex` terminfo entry system-wide at build time, so that terminals the in-container server opens can claim `TERM=xterm-rex`. When `false`, the feature SHALL install no terminfo entry.
+When `installTerminfo` is `true` (the default), the feature SHALL install Rex's `xterm-rex` terminfo entry system-wide at build time, so that terminals the in-container server opens can claim `TERM=xterm-rex`. It SHALL also install Rex's system-wide SSH setting, which makes `ssh` send `xterm-256color` instead of `xterm-rex` to hosts that Rex doesn't know to have the entry. When `false`, the feature SHALL install neither.
 
 #### Scenario: Default
 - **WHEN** the feature is installed with no options
 - **THEN** the `xterm-rex` entry exists in the system terminfo database (`/usr/share/terminfo`), so it resolves for the remote user and for root
 - **AND** `rex terminfo status` run as the remote user reports that a new terminal is given `TERM=xterm-rex`
+- **AND** on an image with OpenSSH 7.8 or later, the SSH setting exists in `/etc/ssh/ssh_config.d/`
 
 #### Scenario: Turned off
 - **WHEN** the feature is installed with `"installTerminfo": false`
-- **THEN** the feature adds no `xterm-rex` entry and the build still succeeds
+- **THEN** the feature adds no `xterm-rex` entry and no SSH setting, and the build still succeeds
+
+#### Scenario: OpenSSH client older than 7.8
+- **WHEN** the image has an `ssh` client that refuses Rex's SSH setting
+- **THEN** the feature installs the entry only, and the build still succeeds
 
 #### Scenario: Image without an ssh client
 - **WHEN** the image has no `ssh` client

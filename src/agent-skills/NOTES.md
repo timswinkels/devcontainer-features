@@ -66,6 +66,6 @@ The clone is in `~/.config/agent-skills/repo`, or in `$XDG_CONFIG_HOME` if that'
 
 ## Good to know
 
-- **A problem never stops the container from starting.** The script warns and carries on, and gives up on a server after 2 minutes. If you don't see your skills, run `agent-skills-update` and read its output.
+- **A problem never stops the container from starting.** The script warns and carries on, and gives up on a server after 2 minutes. If you don't see your skills, run `devcontainer up` again, with the same `--remote-env` if you use one, and read its output.
 - When Docker itself restarts a container, for example with `docker start`, nothing is updated until the next `devcontainer up` or attach.
 - If you mount `~/.claude` or another config folder from your computer, the links also show up there, and they don't work outside the container. Leave that agent out of `agents`.

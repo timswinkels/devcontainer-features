@@ -20,6 +20,7 @@ check "server outlived postStartCommand" bash -c "[ \"\$(ps -o ppid= -p \$(pgrep
 check "socket in the user's state dir" test -S "$HOME/.local/state/rex/run/server.sock"
 check "no TCP listener in ssh mode" bash -c "! rex --autostart=false server status --json | grep -q '\"transport\": *\"tcp\"'"
 check "terminfo entry installed" test -f /usr/share/terminfo/x/xterm-rex
+check "SSH setting installed" test -s /etc/ssh/ssh_config.d/50-rex.conf
 check "terminals get TERM=xterm-rex" bash -c "rex terminfo status | grep -q 'given TERM=xterm-rex'"
 check "server log readable" bash -c "rex --autostart=false server logs | grep -q 'Rex server ready'"
 

@@ -14,11 +14,15 @@ Keeps the `neovim` feature conformant with the Dev Container Features spec and d
 - **THEN** it passes with no errors
 
 ### Requirement: Semantic versioning
-The first published version SHALL be `1.0.0`. Later changes SHALL raise `version` by semver. Adding an option is a minor bump. Removing or renaming an option, or changing a default in a way that changes existing setups, is a major bump.
+The first published version SHALL be `1.0.0`. Later changes SHALL raise `version` by semver. Adding an option is a minor bump. Removing or renaming an option, or changing a default in a way that changes existing setups, is a major bump. CI SHALL fail when a file in `src/neovim`, other than the generated `README.md`, differs from the release tag of the current `version`.
 
 #### Scenario: First release
 - **WHEN** the feature is published for the first time
 - **THEN** `ghcr.io/timswinkels/devcontainer-features/neovim:1` resolves to `1.0.0`
+
+#### Scenario: Forgotten version
+- **WHEN** a file in `src/neovim` changes, such as `NOTES.md`, and `version` is already released
+- **THEN** CI fails and says that `neovim` needs a higher version
 
 ### Requirement: Install ordering
 The feature SHALL declare `installsAfter` `ghcr.io/devcontainers/features/common-utils`, so that common-utils' packages are present first when both are used. It SHALL NOT declare `dependsOn`.
@@ -83,22 +87,21 @@ Tests SHALL NOT check the content of `install.sh` or any generated file. They SH
 - **THEN** no test needs to change
 
 ### Requirement: CI coverage
-`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on every push to `main` and every pull request, just like rex.
+`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. It SHALL also run `test/_global/bad-values.sh`, on x86_64 only, which checks that the build refuses a malformed version and a version older than 0.10.4. All of these SHALL run on every push to `main`, on every pull request, once a week and before a release, just like rex. The release SHALL publish only when they pass.
 
 #### Scenario: Pull request
 - **WHEN** a pull request changes `src/neovim/`
-- **THEN** CI runs the neovim auto-generated and scenario tests, and a failure fails the check
+- **THEN** CI runs the neovim auto-generated tests and the scenario tests on x86_64 and arm64, and `test/_global/bad-values.sh` on x86_64, and a failure fails the check
+
+#### Scenario: New Neovim release
+- **WHEN** a new Neovim release breaks the default install and this repo doesn't change
+- **THEN** the next weekly run fails
 
 ### Requirement: Checks verified by hand
-Cases that CI can't cover SHALL be checked by hand before each release, and the result recorded in the change's tasks. That means the build failures `devcontainer features test` can't express:
-- a malformed version
-- a version older than 0.10.4
-- a version that doesn't exist
-- Alpine
-- glibc too old
-
-It also means an install on arm64, since CI runners are x86_64.
+Scenarios that CI doesn't cover SHALL be checked by hand before each release, and the result recorded in the change's tasks. These scenarios of `neovim-install` have no automated test:
+- builds that fail: Release does not exist, Unsupported architecture, Alpine, glibc too old, Checksum mismatch, Checksum unavailable
+- builds that succeed: Reinstall, Base image with curl already present, curl without CA certificates
 
 #### Scenario: Release checklist
 - **WHEN** a version of the feature is prepared for release
-- **THEN** each failure case has been run and fails with its specified message, and the default test passes on an arm64 host
+- **THEN** each of these scenarios has been run, with the result that `neovim-install` describes
