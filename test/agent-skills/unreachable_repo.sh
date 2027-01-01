@@ -17,4 +17,10 @@ check "run with a token as the user name" bash -c "agent-skills-update > /tmp/up
 check "it does not print that token" bash -c "! grep -q secret-token /tmp/update.log"
 check "it prints git's error" grep -q "cannot be parsed: https://127.0.0.1:9/skills%0a.git" /tmp/update.log
 
+# A / that isn't encoded as %2F. Git then takes it for the end of the host, and repeats the whole URL.
+export AGENT_SKILLS_REPO=https://user:secret/token@127.0.0.1:9/skills.git
+check "run with a / in the password" bash -c "agent-skills-update > /tmp/update.log 2>&1"
+check "it does not print that password" bash -c "! grep -q secret /tmp/update.log"
+check "it still names the repo" grep -q "could not clone https://127.0.0.1:9/skills.git" /tmp/update.log
+
 reportResults

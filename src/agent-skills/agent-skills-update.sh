@@ -17,9 +17,10 @@ stop() {
     exit 0
 }
 
-# Leaves out a password or token in every https URL in the text
+# Leaves out a password or token in every http or https URL in the text. It can have a / in it, and in
+# a text that is only a URL also a space.
 printable() {
-    printf '%s' "$1" | sed 's#\(http[s]*://\)[^/[:space:]]*@#\1#g'
+    printf '%s' "$1" | sed -e 's#^\(https*://\).*@#\1#I' -e 's#\(https*://\)[^[:space:]]*@#\1#gI'
 }
 
 # For the git commands that use the network: never wait for input, or for a server that is gone
@@ -31,11 +32,16 @@ remote_git() {
     fi
     # git can repeat the URL in its errors, and then it prints a token that is used as the user name.
     # $(...) would wait for the processes that BusyBox's timeout leaves behind, so this uses a file.
-    errors="$(mktemp)" || return 1
-    "$@" 2>"${errors}"
+    # It is removed while it is open, so an interrupted run can't leave a token behind.
+    file="$(mktemp)" || return 1
+    exec 3>"${file}"
+    exec 4<"${file}"
+    rm -f "${file}"
+    "$@" 2>&3
     status=$?
-    [ ! -s "${errors}" ] || warn "$(printable "$(cat "${errors}")")"
-    rm -f "${errors}"
+    errors="$(cat <&4)"
+    exec 3>&- 4<&-
+    [ -z "${errors}" ] || warn "$(printable "${errors}")"
     return "${status}"
 }
 export GIT_TERMINAL_PROMPT=0
@@ -49,8 +55,7 @@ export GIT_SSH_COMMAND="${ssh_command} -o BatchMode=yes -o ConnectTimeout=10 -o 
 get_repo() {
     # Clone next to the final place, so an interrupted clone is never taken for a complete one
     new="${clone}.new.$$"
-    errors=""
-    trap 'rm -rf "${new}" "${errors}"' EXIT
+    trap 'rm -rf "${new}"' EXIT
     trap 'exit 0' HUP INT TERM
     mkdir -p "${clone%/*}" || stop "could not create ${clone%/*}"
     remote_git clone -q -- "${repo}" "${new}" || stop "could not clone $(printable "${repo}")"
