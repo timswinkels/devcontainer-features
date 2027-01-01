@@ -144,14 +144,14 @@ TMPDIR=~/.cache/dctest devcontainer features test -f neovim -i mcr.microsoft.com
 
 To check that the features refuse bad option values, run `test/_global/bad-values.sh`. It needs only Docker, and runs each `install.sh` in throwaway containers without a network.
 
-CI runs the feature tests on x86_64 and arm64, and `bad-values.sh` on x86_64 only. It does so on every push to `main` and every pull request. It also runs once a week, because `rex` and `neovim` follow the newest release and can break without a change here. GitHub turns off the schedule after 60 days without activity in the repo. To turn it on again, open the **CI - Test Features** workflow in the **Actions** tab and enable it.
+CI runs the feature tests on x86_64 and arm64, and `bad-values.sh` on x86_64 only. It also checks that every changed feature has a new version (see [Publishing](#publishing)). It does so on every push to `main`, on every pull request and before a release. It also runs once a week, because `rex` and `neovim` follow the newest release and can break without a change here. GitHub turns off the schedule after 60 days without activity in the repo. To turn it on again, open the **CI - Test Features** workflow in the **Actions** tab and enable it.
 
-In CI, a `neovim` job can fail when nothing is wrong with the feature. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again.
+In CI, a `neovim` job can fail when nothing is wrong with the feature. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again. You can rerun the failed jobs of a release too: when they pass, the run goes on to publish.
 
 ## Publishing
 
 1. In the repo settings on GitHub, go to **Settings > Actions > General** and turn on **Allow GitHub Actions to create and approve pull requests**. The release workflow uses this to open a PR with the generated docs.
-2. Run the **Release dev container features & Generate Documentation** workflow from the **Actions** tab, on the `main` branch.
+2. Run the **Release dev container features & Generate Documentation** workflow from the **Actions** tab, on the `main` branch. It runs all CI tests first, and publishes only when they pass.
 3. Each feature is published to `ghcr.io/timswinkels/devcontainer-features/<feature>`. New packages on GHCR are private by default. To let others use it, open the package settings on GitHub and set its visibility to **Public**.
 
-To release a change, raise the `version` in `src/<feature>/devcontainer-feature.json` and run the workflow again. Versions that already exist are not published again.
+To release a change, raise the `version` in `src/<feature>/devcontainer-feature.json` and run the workflow again. Versions that already exist are not published again. So CI fails when a file in `src/<feature>` differs from the release with the same version. That includes `NOTES.md`, but not the generated `README.md`. To check it yourself, run `.github/scripts/check-versions.sh` in a clone with the full history and tags.

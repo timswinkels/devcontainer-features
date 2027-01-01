@@ -8,6 +8,8 @@ on:
   schedule:
     - cron: "23 4 * * 1"
   workflow_dispatch:
+  # The release calls this workflow, and publishes only when it passes.
+  workflow_call:
 
 permissions:
   contents: read
@@ -71,3 +73,15 @@ jobs:
 
       - name: "Checking that the features refuse bad values"
         run: test/_global/bad-values.sh
+
+  check-versions:
+    runs-on: ubuntu-latest
+    steps:
+      # Needs the full history and the release tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: "Checking that every changed feature has a new version"
+        run: .github/scripts/check-versions.sh

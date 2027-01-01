@@ -7,11 +7,15 @@ Keeps the `agent-skills` feature conformant with the Dev Container Features spec
 ## Requirements
 
 ### Requirement: Metadata and versioning
-`src/agent-skills/devcontainer-feature.json` SHALL have `id` `agent-skills` and a semver `version`, starting at `1.0.0`. It SHALL NOT declare `dependsOn`.
+`src/agent-skills/devcontainer-feature.json` SHALL have `id` `agent-skills` and a semver `version`, starting at `1.0.0`. It SHALL NOT declare `dependsOn`. Each published change SHALL raise `version`. CI SHALL fail when a file in `src/agent-skills`, other than the generated `README.md`, differs from the release tag of the current `version`.
 
 #### Scenario: First release
 - **WHEN** the feature is published for the first time
 - **THEN** `ghcr.io/timswinkels/devcontainer-features/agent-skills:1` resolves to `1.0.0`
+
+#### Scenario: Forgotten version
+- **WHEN** a file in `src/agent-skills` changes, such as `NOTES.md`, and `version` is already released
+- **THEN** CI fails and says that `agent-skills` needs a higher version
 
 ### Requirement: Portable
 The feature SHALL work with apt, apk, dnf and yum images, with GNU and BusyBox tools, and without Node.
@@ -28,7 +32,7 @@ The feature SHALL work with apt, apk, dnf and yum images, with GNU and BusyBox t
 - **THEN** it says what the container needs for an SSH and for an HTTPS URL
 
 ### Requirement: Tests without network or secrets
-The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on x86_64 and arm64, on every push to `main`, on every pull request and once a week. Two cases are not part of `devcontainer features test`:
+The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on x86_64 and arm64, on every push to `main`, on every pull request, once a week and before a release. The release SHALL publish only when they pass. Two cases are not part of `devcontainer features test`:
 - an unknown agent: `test/_global/bad-values.sh` covers it, also in CI but on x86_64 only
 - `devcontainer up` on a container that is already running: this is checked by hand
 

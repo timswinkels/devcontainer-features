@@ -14,11 +14,15 @@ Keeps the `rex` feature conformant with the Dev Container Features spec and hone
 - **THEN** it passes with no errors
 
 ### Requirement: Semantic versioning of changes
-Each published change SHALL raise `version` according to semver. Additive options are a minor bump. Removing or renaming an option, or changing a default in a way that alters existing setups, is a major bump.
+Each published change SHALL raise `version` according to semver. Additive options are a minor bump. Removing or renaming an option, or changing a default in a way that alters existing setups, is a major bump. CI SHALL fail when a file in `src/rex`, other than the generated `README.md`, differs from the release tag of the current `version`.
 
 #### Scenario: This change
 - **WHEN** `connection`, `httpPort` and `installTerminfo` are added and `channel`/`startServer` keep their meaning
 - **THEN** the version goes from `1.0.0` to `1.1.0`
+
+#### Scenario: Forgotten version
+- **WHEN** a file in `src/rex` changes, such as `NOTES.md`, and `version` is already released
+- **THEN** CI fails and says that `rex` needs a higher version
 
 ### Requirement: Install ordering
 The feature SHALL declare `installsAfter` for `ghcr.io/devcontainers/features/common-utils` and `ghcr.io/devcontainers/features/sshd`. It SHALL NOT hard-depend (`dependsOn`) on sshd, because `http` mode doesn't need it.
@@ -62,14 +66,14 @@ The auto-generated test (`test/rex/test.sh`) SHALL check observable behavior wit
 - **THEN** every scenario passes
 
 ### Requirement: Tests for failures
-`test/_global/bad-values.sh` SHALL check that the build refuses an unknown channel, an unknown connection and, in `http` mode, an invalid port. It SHALL run in CI on every push to `main`, on every pull request and once a week. The `http_connection` scenario SHALL check that the start command fails when another process has the port.
+`test/_global/bad-values.sh` SHALL check that the build refuses an unknown channel, an unknown connection and, in `http` mode, an invalid port. It SHALL run in CI on every push to `main`, on every pull request, once a week and before a release. The `http_connection` scenario SHALL check that the start command fails when another process has the port.
 
 #### Scenario: Bad values
 - **WHEN** `test/_global/bad-values.sh` runs
 - **THEN** each bad value stops `install.sh` with an error that names the value
 
 ### Requirement: CI coverage
-`.github/workflows/test.yaml` SHALL run the rex auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. They SHALL run on every push to `main`, on every pull request and once a week.
+`.github/workflows/test.yaml` SHALL run the rex auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. They SHALL run on every push to `main`, on every pull request, once a week and before a release. The release SHALL publish only when they pass.
 
 #### Scenario: New Rex release
 - **WHEN** a new Rex release breaks the default install and this repo doesn't change

@@ -14,11 +14,15 @@ Keeps the `neovim` feature conformant with the Dev Container Features spec and d
 - **THEN** it passes with no errors
 
 ### Requirement: Semantic versioning
-The first published version SHALL be `1.0.0`. Later changes SHALL raise `version` by semver. Adding an option is a minor bump. Removing or renaming an option, or changing a default in a way that changes existing setups, is a major bump.
+The first published version SHALL be `1.0.0`. Later changes SHALL raise `version` by semver. Adding an option is a minor bump. Removing or renaming an option, or changing a default in a way that changes existing setups, is a major bump. CI SHALL fail when a file in `src/neovim`, other than the generated `README.md`, differs from the release tag of the current `version`.
 
 #### Scenario: First release
 - **WHEN** the feature is published for the first time
 - **THEN** `ghcr.io/timswinkels/devcontainer-features/neovim:1` resolves to `1.0.0`
+
+#### Scenario: Forgotten version
+- **WHEN** a file in `src/neovim` changes, such as `NOTES.md`, and `version` is already released
+- **THEN** CI fails and says that `neovim` needs a higher version
 
 ### Requirement: Install ordering
 The feature SHALL declare `installsAfter` `ghcr.io/devcontainers/features/common-utils`, so that common-utils' packages are present first when both are used. It SHALL NOT declare `dependsOn`.
@@ -83,7 +87,7 @@ Tests SHALL NOT check the content of `install.sh` or any generated file. They SH
 - **THEN** no test needs to change
 
 ### Requirement: CI coverage
-`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. It SHALL also run `test/_global/bad-values.sh`, on x86_64 only, which checks that the build refuses a malformed version and a version older than 0.10.4. All of these SHALL run on every push to `main`, on every pull request and once a week, just like rex.
+`.github/workflows/test.yaml` SHALL run the neovim auto-generated test on the ubuntu and debian base images, and its scenario tests, on x86_64 and arm64 runners. It SHALL also run `test/_global/bad-values.sh`, on x86_64 only, which checks that the build refuses a malformed version and a version older than 0.10.4. All of these SHALL run on every push to `main`, on every pull request, once a week and before a release, just like rex. The release SHALL publish only when they pass.
 
 #### Scenario: Pull request
 - **WHEN** a pull request changes `src/neovim/`

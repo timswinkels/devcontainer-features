@@ -3,7 +3,14 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yaml
+
   deploy:
+    needs: test
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
