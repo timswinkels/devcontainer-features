@@ -43,7 +43,9 @@ The tests SHALL use a local git repo, cover every requirement of `agent-skills-s
 - **THEN** an unknown agent stops `install.sh` with an error that names it
 
 ### Requirement: Checks verified by hand
-`devcontainer up` on a container that is already running has no automated test. It SHALL be checked by hand when a change touches it.
+Two cases have no automated test. They SHALL be checked by hand when a change touches them:
+- `devcontainer up` on a container that is already running
+- the scenario SSH with an agent of `agent-skills-sync`
 
 #### Scenario: Change to when the script runs
 - **WHEN** a change touches the lifecycle commands in `devcontainer-feature.json`
