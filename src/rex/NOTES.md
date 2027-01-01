@@ -18,7 +18,7 @@ Read the server's log as the remote user with:
 rex server logs
 ```
 
-If the server can't start, the container start fails with a message that says why, for example because the HTTP port is already in use. Your own `postStartCommand` doesn't run in that case.
+If the server can't start, the container start fails with a message that says why, for example because the HTTP port is already in use. Your own `postStartCommand` doesn't run in that case. The container keeps running, so the next `devcontainer up` skips the server start and your own `postStartCommand` and still reports success. After you fix the cause, stop the container with `docker stop` and run `devcontainer up` again, or recreate the container if you changed `devcontainer.json`.
 
 ## Connecting from your machine
 
