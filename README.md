@@ -111,6 +111,8 @@ Each feature has its own folder under `src`, with at least a `devcontainer-featu
 │       ├── install.sh
 │       └── NOTES.md
 └── test
+    ├── _global
+    │   └── bad-values.sh            # bad option values, for every feature
     ├── agent-skills
     │   └── ...                      # same layout as rex
     ├── neovim
@@ -139,6 +141,8 @@ On macOS, the devcontainer CLI's default temp folder (under `/var/folders`) is n
 mkdir -p ~/.cache/dctest
 TMPDIR=~/.cache/dctest devcontainer features test -f neovim -i mcr.microsoft.com/devcontainers/base:ubuntu .
 ```
+
+To check that the features refuse bad option values, run `test/_global/bad-values.sh`. It needs only Docker, and runs each `install.sh` in throwaway containers without a network.
 
 In CI, a `neovim` job can fail for a change that is fine. Every `neovim` test build asks GitHub's API for a release without logging in, and GitHub limits those calls for each IP address. Check the log first. If it says `GitHub's API answered HTTP 403` or `HTTP 429`, run only the failed jobs again with `gh run rerun <id> --failed`. The new run can hit the limit again.
 

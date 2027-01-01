@@ -28,7 +28,9 @@ The feature SHALL work with apt, apk, dnf and yum images, with GNU and BusyBox t
 - **THEN** it says what the container needs for an SSH and for an HTTPS URL
 
 ### Requirement: Tests without network or secrets
-The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on every push to `main` and every pull request.
+The tests SHALL use a local git repo, cover every requirement of `agent-skills-sync` that needs no remote server, and run in CI on every push to `main` and every pull request. Two cases are not part of `devcontainer features test`:
+- an unknown agent: `test/_global/bad-values.sh` covers it, also in CI
+- `devcontainer up` on a container that is already running: this is checked by hand
 
 #### Scenario: Test run
 - **WHEN** `devcontainer features test -f agent-skills .` runs without access to a private repo
