@@ -88,7 +88,6 @@ See [src/agent-skills/NOTES.md](src/agent-skills/NOTES.md) for the repo layout a
 - [`delta`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/delta): syntax-highlighting pager for git diffs
 - [`fd`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/fd): fast, user-friendly alternative to `find`
 - [`fzf`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/fzf): fuzzy finder
-- [`glow`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/glow): Markdown renderer for the terminal
 - [`lazygit`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/lazygit): terminal UI for git
 - [`ripgrep`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/ripgrep): fast recursive search that respects `.gitignore`
 - [`zoxide`](https://github.com/jsburckhardt/devcontainer-features/tree/main/src/zoxide): smarter `cd`
